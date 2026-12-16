@@ -1,5 +1,5 @@
-import { docs } from "collections/server";
 import { type InferPageType, loader } from "fumadocs-core/source";
+import { defineDocs } from "fumadocs-mdx/macro";
 import { icons } from "lucide-react";
 import { type CSSProperties, createElement } from "react";
 import { docsContentRoute, docsImageRoute, docsRoute } from "./shared";
@@ -15,9 +15,15 @@ const iconSidebarColors: Partial<Record<keyof typeof icons, string>> = {
   Package: "#14b8a6",
   Workflow: "#22c55e",
   Server: "#3b82f6",
-  Music: "#ec4899",
+  EighthNotes: "#ec4899",
   ChefHat: "#ef4444",
 };
+
+// The bundler reads this call statically: keep it a top-level `const` with inline options.
+// See https://fumadocs.dev/docs/mdx/collections
+const docs = defineDocs({
+  dir: "content/docs",
+});
 
 // See https://fumadocs.dev/docs/headless/source-api for more info
 export const source = loader({

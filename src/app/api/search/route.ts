@@ -20,20 +20,13 @@ export const { GET } = createSearchAPI("advanced", {
   language: "english",
   indexes: async () => {
     const docs = await Promise.all(
-      source.getPages().map(async (page) => {
-        const raw = (page.data as { structuredData?: unknown }).structuredData;
-        const structuredData = (
-          typeof raw === "function" ? await raw() : raw
-        ) as StructuredData;
-
-        return {
-          id: page.url,
-          title: page.data.title,
-          description: page.data.description,
-          url: page.url,
-          structuredData,
-        };
-      }),
+      source.getPages().map(async (page) => ({
+        id: page.url,
+        title: page.data.title,
+        description: page.data.description,
+        url: page.url,
+        structuredData: await page.data.structuredData(),
+      })),
     );
 
     const api = apiEntries.map((entry) => ({

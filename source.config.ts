@@ -1,23 +1,8 @@
 import { rehypeCodeDefaultOptions } from "fumadocs-core/mdx-plugins";
-import { metaSchema, pageSchema } from "fumadocs-core/source/schema";
-import { defineConfig, defineDocs } from "fumadocs-mdx/config";
+import { defineConfig } from "fumadocs-mdx/config";
 import { transformerTwoslash } from "fumadocs-twoslash";
 
-// You can customise Zod schemas for frontmatter and `meta.json` here
-// see https://fumadocs.dev/docs/mdx/collections
-export const docs = defineDocs({
-  dir: "content/docs",
-  docs: {
-    schema: pageSchema,
-    postprocess: {
-      includeProcessedMarkdown: true,
-    },
-  },
-  meta: {
-    schema: metaSchema,
-  },
-});
-
+// Global MDX options. The collection itself is defined in `src/lib/source.ts`.
 export default defineConfig({
   mdxOptions: {
     rehypeCodeOptions: {

@@ -22,16 +22,16 @@ In the project, you can see:
 - `lib/source.ts`: Code for content source adapter, [`loader()`](https://fumadocs.dev/docs/headless/source-api) provides the interface to access your content.
 - `lib/layout.shared.tsx`: Shared options for layouts, optional but preferred to keep.
 
-| Route                          | Description                                            |
-| ------------------------------ | ------------------------------------------------------ |
-| `app/(home)`                   | The route group for your landing page and other pages. |
-| `app/docs`                     | The documentation layout and pages.                    |
-| `app/docs/api/[[...apiSlug]]`  | The generated API reference (index, kinds, exports).   |
-| `app/api/search/route.ts`      | The Route Handler for search.                          |
+| Route                         | Description                                            |
+| ----------------------------- | ------------------------------------------------------ |
+| `app/(home)`                  | The route group for your landing page and other pages. |
+| `app/docs`                    | The documentation layout and pages.                    |
+| `app/docs/api/[[...apiSlug]]` | The generated API reference (index, kinds, exports).   |
+| `app/api/search/route.ts`     | The Route Handler for search.                          |
 
 ### Fumadocs MDX
 
-A `source.config.ts` config file has been included, you can customise different options like frontmatter schema.
+The docs collection is defined in `src/lib/source.ts` with the Macro API, where you can customise options like the frontmatter schema. `source.config.ts` holds the global MDX options, like the code block transformers.
 
 Read the [Introduction](https://fumadocs.dev/docs/mdx) for further details.
 
@@ -70,8 +70,9 @@ This project is ready to deploy on Vercel as a Next.js app.
 1. Import this repository in Vercel.
 2. Keep the detected framework as Next.js.
 3. Build settings are already defined in `vercel.json`:
-  - `installCommand`: `pnpm install --frozen-lockfile`
-  - `buildCommand`: `pnpm build`
+
+- `installCommand`: `pnpm install --frozen-lockfile`
+- `buildCommand`: `pnpm build`
 
 The API reference is regenerated during the build from the installed `hoshimi`
 dependency, so no extra steps are needed on Vercel. Set `SKIP_CORE_API_BUILD=1`

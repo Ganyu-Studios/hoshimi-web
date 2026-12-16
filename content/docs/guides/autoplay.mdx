@@ -71,6 +71,11 @@ const manager = createHoshimi({
   or a bad recommendation loop will replay the same track forever.
 </Callout>
 
+<Callout type="warn" title="Do not await an event of the same player">
+  The player's events are handled one at a time, and the function runs inside the handling of the track end.
+  The next event of that player waits until it returns, so awaiting a `trackStart` in here never finishes.
+</Callout>
+
 ## Key Concepts
 
 - **Both switches count**: the built-in function plays when `queueOptions.autoPlay` is on **or** the

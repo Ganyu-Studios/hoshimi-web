@@ -77,14 +77,71 @@ const players = await node.rest.getPlayers();
 console.log(`Active players: ${players.length}`);
 ```
 
+### Typed routes
+
+`node.rest.route` builds any Lavalink v4 route from its path, with the query, the body and the response typed.
+A property adds a path segment, a call fills in an id, and the HTTP method sends the request.
+
+```ts twoslash copy wrap title="typed-routes.ts"
+import type { Node } from 'hoshimi';
+
+declare const node: Node;
+declare const sessionId: string;
+declare const guildId: string;
+// ---cut---
+// GET /v4/info
+const info = await node.rest.route.info.get();
+//    ^?
+
+// PATCH /v4/sessions/{sessionId}/players/{guildId}?noReplace=true
+await node.rest.route.sessions(sessionId).players(guildId).patch({
+  query: { noReplace: true },
+  body: { paused: true },
+});
+
+// GET /version, outside /v4
+const version = await node.rest.raw.version.get();
+```
+
+Declare the routes of a plugin through module augmentation: `LavalinkRoutes` for the ones under `/v4`,
+`LavalinkRawRoutes` for the rest.
+
+```ts twoslash copy wrap title="plugin-routes.ts"
+import type { Node, RouteQueryArgs } from 'hoshimi';
+
+interface LoadSearchResult {
+  texts: { text: string }[];
+}
+
+declare module 'hoshimi' {
+  interface LavalinkRoutes {
+    loadsearch: {
+      get(args: RouteQueryArgs<{ query: string; types?: string }>): Promise<LoadSearchResult | null>;
+    };
+  }
+}
+
+declare const node: Node;
+
+// GET /v4/loadsearch?query=...
+const result = await node.rest.route.loadsearch.get({ query: { query: 'ytsearch:faded' } });
+```
+
+<Callout type="info" title="Prefer the player methods for players">
+  A route only sends the request. `player.updatePlayer()` and the player methods also update the state
+  Hoshimi holds in memory, so use them to change a player.
+</Callout>
+
 ## Staying connected
 
 Each socket runs a ping/pong heartbeat: if a ping goes unanswered within
 `nodeOptions.heartbeatOptions.interval` (30s by default), the socket is terminated and the normal
 reconnect path takes over. Set it to `0` to disable.
 
-A dropped node retries `retryAmount` times, `retryDelay` apart, then destroys itself and emits
-`NodeError`. `sessionOptions.resumable` keeps the node's Lavalink session alive for `timeout` seconds
+A dropped node retries `retryAmount` times (5 by default), then destroys itself and emits `NodeError`. The
+wait starts from `retryDelay` (20s) and doubles on each attempt up to `retryDelayMax` (60s). Each one is a
+random value between half and all of it, so a fleet that drops together does not come back all at once. Set `retryBackoff: false` in the node's
+options to wait `retryDelay` every time. `sessionOptions.resumable` keeps the node's Lavalink session alive for `timeout` seconds
 across a socket drop; `byLibrary` is the complementary fallback for when the node returns on a fresh
 session, replaying the players Hoshimi still holds in memory. They stack — they are not alternatives.
 

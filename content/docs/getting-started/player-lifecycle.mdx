@@ -55,6 +55,27 @@ player.setLoop(LoopMode.Track);  // loop current track
 player.setLoop(LoopMode.Off);   // disable looping
 ```
 
+## Skip vs Stop
+
+`skip()` moves on to the next track. `stop()` ends playback: nothing else starts, not the next track, the loop or the autoplay.
+
+```ts twoslash copy wrap title="stop-playback.ts"
+import type { Player } from 'hoshimi';
+
+declare const player: Player;
+
+await player.stop();                                     // stop and destroy the player (default)
+await player.stop({ destroy: false });                   // stay idle and keep the queue
+await player.stop({ destroy: false, clearQueue: true }); // stay idle with an empty queue
+
+await player.play(); // after a stop that kept the queue, starts the next track
+```
+
+<Callout type="warn" title="Changed in 0.6.2">
+  Before 0.6.2, `stop({ destroy: false })` ended the current track and the queue moved on to the next one.
+  If you relied on that, use `skip()`.
+</Callout>
+
 ## Disconnect vs Destroy
 
 Disconnection stops playback but keeps the player. Destruction removes the player entirely.
@@ -75,6 +96,7 @@ await player.destroy({ reason: DestroyReasons.Stop });
 ## Important Notes
 
 - **`player.connected`**: Voice connection state, not playback state.
-- **`player.playing` vs `player.paused`**: Different signals; use both to understand player state.
+- **`player.isPlaying()`, `player.isPaused()` and `player.isIdle()`**: Read `playing` and `paused` together for you; prefer them over either flag alone.
 - **`player.position`**: Computed value; use `seek()` to move the playback position.
-- **`player.isPlaying()`**: Check before calling `play()` to avoid redundant operations.
+- **Before `play()`**: Check `player.isPlaying()` to avoid redundant operations.
+- **Destroy reasons**: `destroy({ reason })` takes a `DestroyReasons` value or your own string, and `playerDestroy` receives it.

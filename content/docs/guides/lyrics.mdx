@@ -5,7 +5,8 @@ description: Fetch lyrics and subscribe to live line updates.
 
 Lyrics come from a Lavalink plugin, so every call validates that the node provides the capability before
 hitting the endpoint — a node without `lavalyrics-plugin`, `java-lyrics-plugin` or `lavasrc-plugin`
-throws a `NodeError` instead of returning an empty result.
+throws a `NodeError` instead of returning an empty result. While the node is not connected nothing is sent:
+`current` and `get` return `null`, and `subscribe` and `unsubscribe` do nothing.
 
 ## Fetch
 
@@ -71,7 +72,7 @@ if (enabled) {
 
 ## Key Concepts
 
-- **Plugin required**: all four methods validate the node first; catch `NodeError` if your fleet is mixed.
+- **Plugin required**: all four methods validate a connected node first; catch `NodeError` if your fleet is mixed.
 - **Player scope**: `subscribe`/`unsubscribe`/`current` act on the player's guild; `get` takes any track.
 - **Events, not polling**: after subscribing, read lines from `LyricsLine`; `LyricsFound` fires once with
   the whole result.

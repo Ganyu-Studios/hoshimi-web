@@ -90,7 +90,9 @@ manager.on('trackStuck', (player, track) => {
 });
 ```
 
-`onError.autoDestroy` tears the player down instead (it takes precedence over `autoStop`). For disconnects, `onDisconnect` offers `autoReconnect`, `autoDestroy` and `autoQueue`.
+`onError.autoDestroy` tears the player down instead (it takes precedence over `autoStop`). With neither, the queue moves on to the next track.
+
+For disconnects, `onDisconnect.autoReconnect` rejoins the voice channel and resumes the track that was playing, and `onDisconnect.autoDestroy` destroys the player instead (it wins when both are on).
 
 ## Recovery checklist
 

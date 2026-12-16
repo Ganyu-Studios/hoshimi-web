@@ -31,6 +31,9 @@ manager.on(EventNames.PlayerDestroy, (player) => {
 });
 ```
 
+The track events of a player are handled in the order the node sent them, one at a time. Players do not wait for
+each other, and an async listener does not hold back the next event.
+
 ## Debug Output
 
 Every internal step emits a `debug` event tagged with the subsystem it came from, which is the fastest
